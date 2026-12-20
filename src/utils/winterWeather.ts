@@ -23,7 +23,9 @@ export function initWinterWeather() {
     weather.classList.toggle("is-snowing", running);
     toggle.hidden = preference.matches || !pastHero;
     toggle.setAttribute("aria-pressed", String(enabled && !preference.matches));
-    label.textContent = enabled ? "雪を止める" : "雪を降らせる";
+    label.textContent = enabled
+      ? (toggle.dataset?.snowPauseLabel ?? "雪を止める")
+      : (toggle.dataset?.snowResumeLabel ?? "雪を降らせる");
   };
 
   const onScroll = () => {

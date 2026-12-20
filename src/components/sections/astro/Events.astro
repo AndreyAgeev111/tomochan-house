@@ -4,14 +4,19 @@ import ScrollReveal from "../../common/astro/ScrollReveal.astro";
 import Calendar from "../react/Calendar";
 import SeasonalAnnouncements from "./SeasonalAnnouncements.astro";
 import GolfTournamentAnnouncement from "../../golf/astro/GolfTournamentAnnouncement.astro";
-import { siteContent } from "../../../content/siteContent";
+import { getSiteContent } from "../../../content/localizedContent";
+import { getLocale } from "../../../i18n/utils";
+
+const locale = getLocale(Astro.url.pathname);
+const en = locale === "en";
+const siteContent = getSiteContent(locale);
 
 const { events } = siteContent;
 ---
 
 <section id="events" class="py-12 md:py-20 bg-white">
   <div class="max-w-6xl mx-auto px-4">
-    <SectionTitle title="営業カレンダー・イベント" subtitle={events.intro} />
+    <SectionTitle title={events.title} subtitle={events.intro} />
 
     <SeasonalAnnouncements />
 
@@ -19,7 +24,7 @@ const { events } = siteContent;
       <ScrollReveal>
         <div>
           <h3 class="text-xl md:text-2xl font-bold text-warm-900 mb-4 md:mb-6">
-            イベントのお知らせ
+            {en ? "Upcoming events" : "イベントのお知らせ"}
           </h3>
           <div class="space-y-3 md:space-y-4">
             {
@@ -60,6 +65,7 @@ const { events } = siteContent;
       <ScrollReveal delay={0.1}>
         <Calendar
           client:visible={{ rootMargin: "300px" }}
+          {locale}
           month={events.calendar.month}
           year={events.calendar.year}
           closedDates={events.calendar.closedDates}

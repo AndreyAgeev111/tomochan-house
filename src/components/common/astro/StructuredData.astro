@@ -1,7 +1,11 @@
 ---
-import { siteContent } from "../../../content/siteContent";
+import { getSiteContent } from "../../../content/localizedContent";
+import { getLocale, localePath } from "../../../i18n/utils";
 
 const siteUrl = "https://tomochan-house.jp";
+const locale = getLocale(Astro.url.pathname);
+const siteContent = getSiteContent(locale);
+const localizedUrl = locale === "en" ? new URL(localePath("/", locale), siteUrl).href : siteUrl;
 
 // JSON-LD LocalBusiness structured data
 const localBusinessData = {
@@ -10,7 +14,7 @@ const localBusinessData = {
   name: siteContent.business.name,
   alternateName: siteContent.business.nameRuby,
   description: siteContent.business.description,
-  url: siteUrl,
+  url: localizedUrl,
   telephone: siteContent.business.phone,
   address: {
     "@type": "PostalAddress",
@@ -64,7 +68,7 @@ const organizationData = {
   "@context": "https://schema.org",
   "@type": "Organization",
   name: siteContent.business.name,
-  url: siteUrl,
+  url: localizedUrl,
   logo: `${siteUrl}/logo.png`,
   image: `${siteUrl}/og-image.png`,
   description: siteContent.business.description,

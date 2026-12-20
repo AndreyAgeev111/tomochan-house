@@ -1,9 +1,9 @@
 # ともちゃん家 · Tomochan House
 
-池袋のカラオケ居酒屋「ともちゃん家」の公式サイト。店舗案内・メニュー・営業カレンダーに加え、ゴルフチャンピオンシップの結果とルールを掲載しています。
+池袋のカラオケ居酒屋「ともちゃん家」の日本語・英語公式サイト。店舗案内・メニュー・営業カレンダーに加え、ゴルフチャンピオンシップの結果とルールを掲載しています。
 
-Official Japanese-language website for a cozy izakaya in Ikebukuro, Tokyo. Built as four static pages with Astro, React
-islands, and Tailwind CSS.
+Official Japanese and English website for a cozy izakaya in Ikebukuro, Tokyo. Built as four pages in each language
+with Astro, React islands, and Tailwind CSS.
 
 **Website:** <https://tomochan-house.jp>
 
@@ -11,12 +11,19 @@ islands, and Tailwind CSS.
 
 ## Pages / ページ
 
-| Route                 | Contents                                                                                                                                               |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `/`                   | Welcome curtain, restaurant introduction, menu filters, event calendar, gallery/lightbox, YouTube, map, contact links, FAQ, reviews and winking mascot |
-| `/golf-results/`      | Championship podium, standings, player details, points/rank charts and optional forecasts                                                              |
-| `/golf-results/2027/` | Upcoming 2027 season: starts soon; schedule, participants and results remain empty                                                                     |
-| `/golf-rules/`        | Ranking points, bonus rules and mascot-guided explanation                                                                                              |
+| 日本語 / Japanese     | English                  | Contents                                                                                                                                               |
+| --------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/`                   | `/en/`                   | Welcome curtain, restaurant introduction, menu filters, event calendar, gallery/lightbox, YouTube, map, contact links, FAQ, reviews and winking mascot |
+| `/golf-results/`      | `/en/golf-results/`      | Championship podium, standings, player details, points/rank charts and optional forecasts                                                              |
+| `/golf-results/2027/` | `/en/golf-results/2027/` | Upcoming 2027 season: starts soon; schedule, participants and results remain empty                                                                     |
+| `/golf-rules/`        | `/en/golf-rules/`        | Ranking points, bonus rules and mascot-guided explanation                                                                                              |
+
+日本語が標準です。ヘッダーの「日本語 / EN」で、現在のページと表示中のセクションを保ったまま切り替えられます。
+イベントポスターは日本語の原本を掲載し、本文の案内は英訳しています。
+
+Japanese is the default. The header language switch keeps the current page, query string and section anchor;
+internal navigation stays in the selected language. Event posters retain their original Japanese artwork, with
+translated details alongside them. See [localization maintenance](DEVELOPMENT.md#localization--多言語対応) when updating content.
 
 Reservations and inquiries use telephone and Instagram links. There is no booking backend, contact submission form,
 payment system or live review API. Reviews and championship data are maintained in source files.
@@ -83,3 +90,5 @@ GitHub Pages. It also supports manual dispatch. A GitHub release tag alone does 
 Documentation reviewed against the repository on **2026-09-20**, for the v2.0 feature set. The package metadata still
 says `1.0.0`; see the [release checklist](docs/RELEASING.md) before changing it. The package declares MIT, but this
 checkout has no standalone LICENSE file; confirm licensing text and media permissions before redistribution.
+
+Japanese and English routes and localization documentation updated on **2026-12-20**.

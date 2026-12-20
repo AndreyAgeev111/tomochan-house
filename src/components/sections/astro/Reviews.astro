@@ -2,7 +2,12 @@
 import ScrollReveal from "../../common/astro/ScrollReveal.astro";
 import SectionTitle from "../../common/astro/SectionTitle.astro";
 import WinkingCat from "../../common/astro/WinkingCat.astro";
-import { siteContent } from "../../../content/siteContent";
+import { getSiteContent } from "../../../content/localizedContent";
+import { getLocale } from "../../../i18n/utils";
+
+const locale = getLocale(Astro.url.pathname);
+const en = locale === "en";
+const siteContent = getSiteContent(locale);
 
 const { reviews } = siteContent;
 
@@ -37,7 +42,9 @@ const hasHalfStar = reviews.rating % 1 !== 0;
                   ))
                 }
               </div>
-              <p class="text-sm text-warm-700 mt-1">{reviews.totalReviews}件の口コミ</p>
+              <p class="text-sm text-warm-700 mt-1">
+                {en ? `${reviews.totalReviews} reviews` : `${reviews.totalReviews}件の口コミ`}
+              </p>
             </div>
           </div>
         </div>
@@ -62,15 +69,15 @@ const hasHalfStar = reviews.rating % 1 !== 0;
 
                 <div class="space-y-2 text-xs md:text-sm mb-4 pb-4 border-b border-warm-100">
                   <div class="flex justify-between">
-                    <span class="text-warm-700">料理</span>
+                    <span class="text-warm-700">{en ? "Food" : "料理"}</span>
                     <span class="font-semibold text-warm-900">{testimonial.foodRating}/5</span>
                   </div>
                   <div class="flex justify-between">
-                    <span class="text-warm-700">サービス</span>
+                    <span class="text-warm-700">{en ? "Service" : "サービス"}</span>
                     <span class="font-semibold text-warm-900">{testimonial.serviceRating}/5</span>
                   </div>
                   <div class="flex justify-between">
-                    <span class="text-warm-700">雰囲気</span>
+                    <span class="text-warm-700">{en ? "Atmosphere" : "雰囲気"}</span>
                     <span class="font-semibold text-warm-900">
                       {testimonial.atmosphereRating}/5
                     </span>
@@ -106,7 +113,7 @@ const hasHalfStar = reviews.rating % 1 !== 0;
         >
           <div class="text-6xl mb-6 text-center">✍️</div>
           <p class="text-warm-900 text-center mb-8 text-lg font-semibold">
-            あなたの感想をシェアしてください
+            {en ? "Share your experience with us" : "あなたの感想をシェアしてください"}
           </p>
           <a
             href={reviews.cta.href}

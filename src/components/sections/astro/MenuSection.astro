@@ -3,17 +3,22 @@ import ScrollReveal from "../../common/astro/ScrollReveal.astro";
 import MenuFilter from "../react/MenuFilter";
 import SectionTitle from "../../common/astro/SectionTitle.astro";
 import PawPrints from "../../common/astro/PawPrints.astro";
-import { siteContent } from "../../../content/siteContent";
+import { getSiteContent } from "../../../content/localizedContent";
+import { getLocale } from "../../../i18n/utils";
+
+const locale = getLocale(Astro.url.pathname);
+const en = locale === "en";
+const siteContent = getSiteContent(locale);
 
 const { menu } = siteContent;
 ---
 
 <section id="menu" class="py-12 md:py-20 bg-warm-50">
   <div class="max-w-6xl mx-auto px-4">
-    <SectionTitle title="おすすめメニュー" subtitle={menu.intro} />
+    <SectionTitle title={menu.title} subtitle={menu.intro} />
 
     <ScrollReveal>
-      <MenuFilter client:visible={{ rootMargin: "300px" }} />
+      <MenuFilter {locale} client:visible={{ rootMargin: "300px" }} />
     </ScrollReveal>
 
     <PawPrints className="mt-8 md:mt-16" />
@@ -21,8 +26,11 @@ const { menu } = siteContent;
     <!-- Menu note -->
     <div class="text-center mt-6 md:mt-8">
       <p class="text-warm-700 text-xs md:text-sm">
-        ※
-        メニューは季節ごとに変わります。詳細はInstagramをご覧ください。お通しは毎日ともちゃんの手作り！
+        {
+          en
+            ? "Our menu changes with the seasons. Check Instagram for the latest dishes. Tomochan makes our daily appetizer by hand!"
+            : "※ メニューは季節ごとに変わります。詳細はInstagramをご覧ください。お通しは毎日ともちゃんの手作り！"
+        }
       </p>
     </div>
   </div>

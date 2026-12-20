@@ -2,19 +2,25 @@
 import ScrollReveal from "../../common/astro/ScrollReveal.astro";
 import SectionTitle from "../../common/astro/SectionTitle.astro";
 import MapWithMarker from "../react/MapWithMarker";
-import { siteContent } from "../../../content/siteContent";
+import { getSiteContent } from "../../../content/localizedContent";
+import { getLocale } from "../../../i18n/utils";
+
+const locale = getLocale(Astro.url.pathname);
+const en = locale === "en";
+const siteContent = getSiteContent(locale);
 
 const { access } = siteContent;
 ---
 
 <section id="access" class="py-12 md:py-20 bg-warm-50">
   <div class="max-w-6xl mx-auto px-4">
-    <SectionTitle title="アクセス" />
+    <SectionTitle title={access.title} />
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
       <!-- Map with Marker -->
       <ScrollReveal>
         <MapWithMarker
+          {locale}
           address={access.address}
           latitude={access.latitude}
           longitude={access.longitude}
@@ -27,7 +33,7 @@ const { access } = siteContent;
       <ScrollReveal delay={0.1}>
         <div class="space-y-6">
           <div>
-            <h3 class="text-2xl font-bold text-warm-900 mb-2">アクセス</h3>
+            <h3 class="text-2xl font-bold text-warm-900 mb-2">{access.title}</h3>
             <p class="text-lg text-warm-700 mb-2">{access.transit}</p>
             <ul class="space-y-2">
               {
@@ -42,7 +48,7 @@ const { access } = siteContent;
           </div>
 
           <div class="bg-accent-light rounded-lg p-4">
-            <p class="text-sm text-warm-700 mb-1">📍 住所</p>
+            <p class="text-sm text-warm-700 mb-1">{en ? "📍 Address" : "📍 住所"}</p>
             <p class="font-bold text-warm-900">{access.address}</p>
           </div>
         </div>

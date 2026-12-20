@@ -4,7 +4,8 @@ import Footer from "../components/layout/astro/Footer.astro";
 import StickyNav from "../components/layout/react/StickyNav";
 import StructuredData from "../components/common/astro/StructuredData.astro";
 import NewYearDecor from "../components/common/astro/NewYearDecor.astro";
-import { siteContent } from "../content/siteContent";
+import { getSiteContent } from "../content/localizedContent";
+import { getLocale, localePath, stripLocale } from "../i18n/utils";
 import "../styles/global.css";
 
 interface Props {
@@ -13,9 +14,16 @@ interface Props {
   image?: string;
 }
 
+const locale = getLocale(Astro.url.pathname);
+const siteContent = getSiteContent(locale);
+const isHome = stripLocale(Astro.url.pathname) === "/";
 const {
-  title = "ともちゃん家 | 池袋の隠れ家居酒屋",
-  description = "猫のともちゃんがお出迎えする、心からくつろげる居酒屋。手作り料理とカラオケ。",
+  title = locale === "en"
+    ? "Tomochan House | Cozy Karaoke Izakaya in Ikebukuro"
+    : "ともちゃん家 | 池袋の隠れ家居酒屋",
+  description = locale === "en"
+    ? "Feel at home at Tomochan House in Ikebukuro, Tokyo. Enjoy homemade Japanese food, drinks and unlimited karaoke, a five-minute walk from Ikebukuro Station."
+    : "猫のともちゃんがお出迎えする、心からくつろげる居酒屋。手作り料理とカラオケ。",
   image = "/og-image.png",
 } = Astro.props;
 
@@ -24,7 +32,7 @@ const pageUrl = new URL(Astro.url.pathname, siteUrl).href;
 ---
 
 <!doctype html>
-<html lang="ja">
+<html lang={locale}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -33,6 +41,21 @@ const pageUrl = new URL(Astro.url.pathname, siteUrl).href;
     <meta name="theme-color" content="#faf8f3" />
     <meta name="color-scheme" content="light" />
     <link rel="canonical" href={pageUrl} />
+    <link
+      rel="alternate"
+      hreflang="ja"
+      href={new URL(localePath(Astro.url.pathname, "ja"), siteUrl).href}
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href={new URL(localePath(Astro.url.pathname, "en"), siteUrl).href}
+    />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href={new URL(localePath(Astro.url.pathname, "ja"), siteUrl).href}
+    />
 
     <!-- Open Graph Meta Tags (Facebook, LINE, etc.) -->
     <meta property="og:title" content={title} />
@@ -42,10 +65,14 @@ const pageUrl = new URL(Astro.url.pathname, siteUrl).href;
     <meta property="og:image" content={new URL(image, siteUrl).href} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:locale" content={locale === "en" ? "en_US" : "ja_JP"} />
+    <meta property="og:locale:alternate" content={locale === "en" ? "ja_JP" : "en_US"} />
 
     <meta property="business:contact_data:street_address" content={siteContent.business.address} />
-    <meta property="business:contact_data:locality" content="東京都豊島区" />
+    <meta
+      property="business:contact_data:locality"
+      content={locale === "en" ? "Toshima, Tokyo" : "東京都豊島区"}
+    />
     <meta property="business:contact_data:postal_code" content="171-0014" />
     <meta property="business:contact_data:country_name" content="Japan" />
 
@@ -82,10 +109,10 @@ const pageUrl = new URL(Astro.url.pathname, siteUrl).href;
     <StructuredData />
   </head>
 
-  <body class:list={["izakaya-site", { "izakaya-home": Astro.url.pathname === "/" }]}>
+  <body class:list={["izakaya-site", { "izakaya-home": isHome }]}>
     <Header />
-    <NewYearDecor snowfall={Astro.url.pathname === "/"} />
-    <StickyNav client:load pathname={Astro.url.pathname} />
+    <NewYearDecor snowfall={isHome} />
+    <StickyNav client:load pathname={Astro.url.pathname} {locale} />
     <main>
       <slot />
     </main>

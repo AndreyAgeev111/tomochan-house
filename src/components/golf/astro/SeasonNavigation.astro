@@ -1,9 +1,12 @@
 ---
+import { getLocale, localePath } from "../../../i18n/utils";
 import {
   golfChampionship,
   golfChampionship2027,
   type Championship,
 } from "../../../content/golfChampionship";
+const locale = getLocale(Astro.url.pathname);
+const t = (ja: string, en: string) => (locale === "en" ? en : ja);
 
 interface Props {
   championship: Championship;
@@ -15,17 +18,21 @@ const seasons = [
   { year: "2027", href: "/golf-results/2027/", championship: golfChampionship2027 },
 ];
 const statusLabel = (season: Championship) =>
-  season.status === "completed" ? "最終結果" : season.status === "upcoming" ? "開幕前" : "大会結果";
+  season.status === "completed"
+    ? t("最終結果", "Final results")
+    : season.status === "upcoming"
+      ? t("開幕前", "Coming soon")
+      : t("大会結果", "Results");
 ---
 
-<nav aria-label="ゴルフのシーズンを選択" class="season-navigation">
+<nav aria-label={t("ゴルフのシーズンを選択", "Choose a golf season")} class="season-navigation">
   <div class="season-navigation-inner">
     <p class="season-navigation-label">SEASONS</p>
     <div class="season-navigation-links">
       {
         seasons.map((season) => (
           <a
-            href={season.href}
+            href={localePath(season.href, locale)}
             aria-current={championship.id === season.championship.id ? "page" : undefined}
           >
             <span class="season-navigation-year">{season.year}</span>

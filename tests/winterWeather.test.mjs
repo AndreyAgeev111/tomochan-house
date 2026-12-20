@@ -28,7 +28,13 @@ function eventTarget(properties = {}) {
   };
 }
 
-function fixture({ saved = "on", reduced = false, storageBlocked = false, heroBottom } = {}) {
+function fixture({
+  saved = "on",
+  reduced = false,
+  storageBlocked = false,
+  heroBottom,
+  labels,
+} = {}) {
   const classes = new Set();
   const storage = new Map([["tomochan-winter-snow", saved]]);
   const attributes = new Map();
@@ -53,6 +59,7 @@ function fixture({ saved = "on", reduced = false, storageBlocked = false, heroBo
     },
   };
   const toggle = eventTarget({
+    dataset: labels,
     hidden: true,
     querySelector: () => label,
     setAttribute: (name, value) => attributes.set(name, value),
@@ -176,4 +183,15 @@ test("the pause control works even when browser storage is blocked", () => {
   assert.doesNotThrow(() => state.toggle.emit("click"));
   assert.equal(state.running, false);
   assert.equal(state.attributes.get("aria-pressed"), "false");
+});
+
+test("the snow control keeps its translated labels when toggled", () => {
+  const state = fixture({
+    labels: { snowPauseLabel: "Pause snow", snowResumeLabel: "Let it snow" },
+  });
+  assert.equal(state.label.textContent, "Pause snow");
+  state.toggle.emit("click");
+  assert.equal(state.label.textContent, "Let it snow");
+  state.toggle.emit("click");
+  assert.equal(state.label.textContent, "Pause snow");
 });

@@ -1,11 +1,21 @@
 ---
-import { golfTournament2027 as event } from "../../../content/golfTournament";
-import { siteContent } from "../../../content/siteContent";
+import { getGolfTournament } from "../../../content/golfTournament";
+import { getSiteContent } from "../../../content/localizedContent";
+import { getLocale } from "../../../i18n/utils";
+
+const locale = getLocale(Astro.url.pathname);
+const en = locale === "en";
+const event = getGolfTournament(locale);
+const siteContent = getSiteContent(locale);
 ---
 
 <section id={event.id} class="golf-announcement" aria-labelledby={`${event.id}-title`}>
   <div class="golf-announcement-grid">
-    <a class="golf-poster-link" href={event.image} aria-label="大会ポスターを大きく見る">
+    <a
+      class="golf-poster-link"
+      href={event.image}
+      aria-label={en ? "View the full tournament poster (Japanese)" : "大会ポスターを大きく見る"}
+    >
       <img
         src={event.image}
         alt={event.imageAlt}
@@ -16,7 +26,9 @@ import { siteContent } from "../../../content/siteContent";
       />
     </a>
     <div class="golf-announcement-copy">
-      <p class="golf-announcement-label">2027年 最初のゴルフコンペ</p>
+      <p class="golf-announcement-label">
+        {en ? "First golf tournament of 2027" : "2027年 最初のゴルフコンペ"}
+      </p>
       <h2 id={`${event.id}-title`}>{event.title}</h2>
       <time datetime={event.isoDate}>{event.date}</time>
       <p class="golf-announcement-description">{event.description}</p>
@@ -32,10 +44,10 @@ import { siteContent } from "../../../content/siteContent";
       </dl>
       <div class="golf-announcement-actions">
         <a class="golf-announcement-cta" href={siteContent.business.instagramUrl}>
-          Instagramで参加申込・相談
+          {en ? "Join or ask us on Instagram" : "Instagramで参加申込・相談"}
         </a>
         <a class="golf-announcement-phone" href={`tel:${siteContent.business.phone}`}>
-          電話でお問い合わせ
+          {en ? "Call us for details" : "電話でお問い合わせ"}
         </a>
       </div>
     </div>

@@ -1,6 +1,9 @@
 ---
+import { getLocale } from "../../../i18n/utils";
 import JapaneseText from "./JapaneseText.astro";
 import type { Championship } from "../../../content/golfChampionship";
+const locale = getLocale(Astro.url.pathname);
+const t = (ja: string, en: string) => (locale === "en" ? en : ja);
 
 interface Props {
   championship: Championship;
@@ -17,10 +20,11 @@ const icons = [Gift, Award, Star, Trophy];
   <div class="max-w-6xl mx-auto px-4">
     <p class="text-sm font-bold tracking-wider text-forest-800">POINT REWARDS</p>
     <h2 id="rewards-title" class="mt-2 text-2xl md:text-3xl font-bold text-warm-900">
-      ポイント特典は近日公開！
+      {t("ポイント特典は近日公開！", "Point rewards coming soon!")}
     </h2>
     <p class="mt-2 text-sm md:text-base leading-relaxed text-warm-600">
       <JapaneseText
+        en="Rewards based on your points are being prepared. We’ll share the details as soon as they are confirmed. Stay tuned!"
         phrases={[
           "獲得ポイントに応じた",
           "特典を準備中です。",

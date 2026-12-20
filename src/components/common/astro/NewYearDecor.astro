@@ -1,9 +1,12 @@
 ---
+import { getLocale } from "../../../i18n/utils";
+
 interface Props {
   snowfall?: boolean;
 }
 
 const { snowfall = false } = Astro.props;
+const isEnglish = getLocale(Astro.url.pathname) === "en";
 // The garland and snowfall never intercept navigation or readable page content.
 const ornaments = Array.from({ length: 12 }, (_, index) => ({
   x: 60 + index * 120,
@@ -79,14 +82,16 @@ const flakes = Array.from({ length: 42 }, (_, index) => ({
         type="button"
         class="winter-snow-toggle"
         data-winter-snow-toggle
-        aria-label="雪のアニメーション"
+        data-snow-pause-label={isEnglish ? "Pause snow" : "雪を止める"}
+        data-snow-resume-label={isEnglish ? "Let it snow" : "雪を降らせる"}
+        aria-label={isEnglish ? "Snow animation" : "雪のアニメーション"}
         aria-pressed="false"
         hidden
       >
         <span class="winter-snow-toggle-icon" aria-hidden="true">
           ❄
         </span>
-        <span data-winter-snow-label>雪を止める</span>
+        <span data-winter-snow-label>{isEnglish ? "Pause snow" : "雪を止める"}</span>
       </button>
     </>
   )

@@ -1,6 +1,9 @@
 ---
+import { getLocale, localePath } from "../../../i18n/utils";
 import type { Championship } from "../../../content/golfChampionship";
 import { buildStandings } from "../../../utils/golfChampionshipUtils";
+const locale = getLocale(Astro.url.pathname);
+const t = (ja: string, en: string) => (locale === "en" ? en : ja);
 
 interface Props {
   championship: Championship;
@@ -28,7 +31,18 @@ const confetti = Array.from({ length: 36 }, (_, index) => ({
 {
   champion && champion.appearances > 0 && (
     <section class="champion-section" aria-labelledby="season-champion-title">
-      <div class="champion-card" data-champion-card>
+      <div
+        class="champion-card"
+        data-champion-card
+        data-champion-congratulations={t(
+          "優勝おめでとうございます！",
+          "Congratulations to our champion!"
+        )}
+        data-champion-wish-text={t(
+          "優勝おめでとうございます！ みんなでお祝いしましょう。",
+          "Congratulations to our champion! Let’s celebrate together."
+        )}
+      >
         <div class="champion-effects" aria-hidden="true">
           {confetti.map((piece, index) => (
             <i
@@ -88,52 +102,65 @@ const confetti = Array.from({ length: 36 }, (_, index) => ({
         <div class="champion-copy">
           <p class="champion-kicker">{year} SEASON CHAMPION</p>
           <h2 id="season-champion-title" class="champion-title">
-            年間チャンピオン
+            {t("年間チャンピオン", "Season champion")}
           </h2>
           <p class="champion-name">
             {champion.player.shortName ?? champion.player.name}
-            <span>さん</span>
+            {locale === "ja" && <span>さん</span>}
           </p>
-          <p class="champion-congratulations">優勝おめでとうございます！</p>
+          <p class="champion-congratulations">
+            {t("優勝おめでとうございます！", "Congratulations to our champion!")}
+          </p>
 
           <dl class="champion-stats">
             <div>
-              <dt>獲得ポイント</dt>
+              <dt>{t("獲得ポイント", "Points earned")}</dt>
               <dd>
                 {champion.totalPoints}
                 <span>pt</span>
               </dd>
             </div>
             <div>
-              <dt>開催</dt>
+              <dt>{t("開催", "Rounds")}</dt>
               <dd>
                 {championship.completedStages}
-                <span>戦</span>
+                {locale === "ja" && <span>戦</span>}
               </dd>
             </div>
             <div>
-              <dt>参加者</dt>
+              <dt>{t("参加者", "Players")}</dt>
               <dd>
                 {participants}
-                <span>名</span>
+                {locale === "ja" && <span>名</span>}
               </dd>
             </div>
           </dl>
 
           <p class="champion-thanks">
-            一年間、たくさんのナイスショットをありがとう。
+            {t(
+              "一年間、たくさんのナイスショットをありがとう。",
+              "Thank you for a year of great shots."
+            )}
             <br />
-            ご参加いただいた皆さまに、心から感謝を込めて。
+            {t(
+              "ご参加いただいた皆さまに、心から感謝を込めて。",
+              "Our heartfelt thanks to everyone who took part."
+            )}
           </p>
           <div class="champion-actions">
-            <a href="/golf-results/#leaderboard-title" class="champion-results-link">
-              シーズン最終結果を見る
+            <a
+              href={localePath("/golf-results/#leaderboard-title", locale)}
+              class="champion-results-link"
+            >
+              {t("シーズン最終結果を見る", "View the final season results")}
             </a>
             <button type="button" data-champion-replay hidden>
-              <span aria-hidden="true">🎉</span>もう一度お祝いする
+              <span aria-hidden="true">🎉</span>
+              {t("もう一度お祝いする", "Celebrate again")}
             </button>
             <button type="button" data-champion-sound hidden>
-              <span aria-hidden="true">♪</span>ファンファーレを鳴らす
+              <span aria-hidden="true">♪</span>
+              {t("ファンファーレを鳴らす", "Play fanfare")}
             </button>
           </div>
           <p class="champion-wish" data-champion-wish aria-live="polite" aria-atomic="true" />

@@ -1,3 +1,5 @@
+import type { Locale } from "../i18n/utils";
+
 // Confirmed details from the owner's corrected January 2027 poster.
 // The poster's event number is independent of the championship round number.
 export const golfTournament2027 = {
@@ -30,3 +32,35 @@ export const golfTournament2027 = {
     },
   ],
 } as const;
+
+const golfTournament2027En = {
+  ...golfTournament2027,
+  title: "Tomochan House Golf Tournament No. 5",
+  date: "January 20, 2027 (Wednesday)",
+  location: "Prestige Country Club",
+  description:
+    "Join our first golf tournament of 2027, then celebrate with us at Tomochan House after the round! To sign up or ask a question, send us a DM on Instagram or give us a call.",
+  imageAlt:
+    "Poster for Tomochan House Golf Tournament No. 5: January 20, 2027 at Prestige Country Club. Meet at 7:25; tee-off at 7:56.",
+  details: [
+    {
+      label: "Venue",
+      value: "Prestige Country Club\n455-1 Azusamachi, Tochigi, Tochigi Prefecture",
+    },
+    { label: "Meeting time", value: "7:25" },
+    { label: "Tee-off", value: "7:56 (4 groups)" },
+    { label: "Green fee", value: "¥10,900" },
+    { label: "Participation fee", value: "¥8,000 (includes prizes, food and all-you-can-drink)" },
+    { label: "After-party", value: "At Tomochan House after the round" },
+    { label: "Prizes", value: "1st, 2nd, 3rd and second-to-last place" },
+    {
+      label: "Format & contests",
+      value:
+        "Shin-Peoria handicap format, longest drive and nearest-to-the-pin contests. A missed fairway on the opening tee shot incurs a ¥500 penalty.",
+    },
+  ],
+};
+
+export function getGolfTournament(locale: Locale) {
+  return locale === "en" ? golfTournament2027En : golfTournament2027;
+}

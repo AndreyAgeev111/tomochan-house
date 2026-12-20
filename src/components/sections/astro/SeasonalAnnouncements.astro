@@ -1,6 +1,13 @@
 ---
-import { seasonalAnnouncements } from "../../../content/seasonalAnnouncements";
-import { siteContent } from "../../../content/siteContent";
+import { getSeasonalAnnouncements } from "../../../content/seasonalAnnouncements";
+import { getSiteContent } from "../../../content/localizedContent";
+import { getLocale } from "../../../i18n/utils";
+
+const locale = getLocale(Astro.url.pathname);
+const en = locale === "en";
+const siteContent = getSiteContent(locale);
+
+const seasonalAnnouncements = getSeasonalAnnouncements(locale);
 
 const icons = { golf: "⛳", anniversary: "🥂", party: "🎍" };
 ---
@@ -8,8 +15,16 @@ const icons = { golf: "⛳", anniversary: "🥂", party: "🎍" };
 <section class="seasonal-announcements" aria-labelledby="seasonal-announcements-title">
   <div class="seasonal-heading">
     <p>CELEBRATE TOGETHER</p>
-    <h3 id="seasonal-announcements-title">2周年と、年末の乾杯。</h3>
-    <span>ともちゃん家で、またひとつ素敵な思い出を。</span>
+    <h3 id="seasonal-announcements-title">
+      {en ? "Two years of memories. One more toast." : "2周年と、年末の乾杯。"}
+    </h3>
+    <span
+      >{
+        en
+          ? "Make your next happy memory at Tomochan House."
+          : "ともちゃん家で、またひとつ素敵な思い出を。"
+      }</span
+    >
   </div>
   <div class="seasonal-grid">
     {
@@ -42,7 +57,7 @@ const icons = { golf: "⛳", anniversary: "🥂", party: "🎍" };
           <div class="seasonal-copy">
             <p class="seasonal-label">{event.label}</p>
             <p class:list={["seasonal-date", { "is-pending": !event.date }]}>
-              {event.date ?? "詳細は近日公開"}
+              {event.date ?? (en ? "Details coming soon" : "詳細は近日公開")}
             </p>
             <h4 id={`${event.id}-title`}>{event.title}</h4>
             <p class="seasonal-description">{event.description}</p>
@@ -62,10 +77,10 @@ const icons = { golf: "⛳", anniversary: "🥂", party: "🎍" };
     }
   </div>
   <div class="seasonal-contact">
-    <p>ご予約・お問い合わせ</p>
+    <p>{en ? "Reservations & inquiries" : "ご予約・お問い合わせ"}</p>
     <div class="seasonal-actions">
       <a href={siteContent.business.instagramUrl}>Instagram DM</a>
-      <a href={`tel:${siteContent.business.phone}`}>電話で相談</a>
+      <a href={`tel:${siteContent.business.phone}`}>{en ? "Call us" : "電話で相談"}</a>
     </div>
   </div>
 </section>

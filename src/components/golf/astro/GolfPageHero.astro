@@ -1,8 +1,11 @@
 ---
+import { getLocale } from "../../../i18n/utils";
 import JapaneseText from "./JapaneseText.astro";
 import { Image } from "astro:assets";
 import mascot from "../../../../public/images/golf/kuchan-golf-champion.webp";
 import type { Championship } from "../../../content/golfChampionship";
+const locale = getLocale(Astro.url.pathname);
+const t = (ja: string, en: string) => (locale === "en" ? en : ja);
 
 interface Props {
   championship: Championship;
@@ -28,7 +31,7 @@ const isCompleted = championship.status === "completed";
           class="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 shadow-softer text-sm font-bold text-warm-800 mb-5"
         >
           <span aria-hidden="true">⛳</span>
-          <span>ゴルフコンペ</span>
+          <span>{t("ゴルフコンペ", "Golf tournament")}</span>
         </div>
 
         <p class="hero-kicker text-sm font-bold tracking-[0.16em] mb-2">
@@ -36,13 +39,23 @@ const isCompleted = championship.status === "completed";
         </p>
 
         <h1
-          class="whitespace-nowrap text-[clamp(0.82rem,4.35vw,3rem)] font-bold tracking-[-0.035em] text-warm-900 leading-tight"
+          class:list={[
+            "font-bold tracking-[-0.035em] text-warm-900 leading-tight",
+            locale === "en"
+              ? "text-3xl sm:text-4xl lg:text-5xl text-balance"
+              : "whitespace-nowrap text-[clamp(0.82rem,4.35vw,3rem)]",
+          ]}
         >
-          {championship.title}
+          {t(championship.title, "Tomochan House Golf Championship")}
         </h1>
 
         <p class="hero-intro mt-4 text-base md:text-lg leading-relaxed max-w-2xl">
           <JapaneseText
+            en={isUpcoming
+              ? "A new season of golf with friends is almost here!"
+              : isCompleted
+                ? "Looking back on a year of great golf: the final season standings. Thank you for taking part!"
+                : "Golf with friends. Check everyone’s points and rankings!"}
             phrases={isUpcoming
               ? ["新しいシーズンも、", "仲間と楽しむゴルフ。", "まもなく開幕！"]
               : isCompleted
@@ -55,16 +68,21 @@ const isCompleted = championship.status === "completed";
           />
         </p>
 
-        <div class="mt-6 flex flex-wrap gap-3" aria-label="大会進行状況">
+        <div class="mt-6 flex flex-wrap gap-3" aria-label={t("大会進行状況", "Season progress")}>
           <div class="bg-white rounded-xl shadow-soft px-5 py-3 min-w-28 text-center">
-            <p class="text-sm text-warm-600">{isCompleted ? "最終結果" : "現在"}</p>
+            <p class="text-sm text-warm-600">
+              {isCompleted ? t("最終結果", "Final results") : t("現在", "Current status")}
+            </p>
             <p class="text-lg md:text-xl font-bold text-warm-900">
               {
                 isUpcoming
-                  ? "開幕前"
+                  ? t("開幕前", "Coming soon")
                   : isCompleted
-                    ? "シーズン終了"
-                    : `第${championship.completedStages}戦終了`
+                    ? t("シーズン終了", "Season complete")
+                    : t(
+                        `第${championship.completedStages}戦終了`,
+                        `${championship.completedStages} rounds completed`
+                      )
               }
             </p>
           </div>
@@ -72,14 +90,14 @@ const isCompleted = championship.status === "completed";
           <div
             class="surface-forest text-white rounded-xl shadow-soft px-5 py-3 min-w-24 text-center"
           >
-            <p class="text-sm text-forest-100">シーズン</p>
+            <p class="text-sm text-forest-100">{t("シーズン", "Season")}</p>
             <p class="text-lg md:text-xl font-bold">
               {
                 isUpcoming
                   ? championship.season.replace(" SEASON", "")
                   : championship.totalStages > 0
-                    ? `全${championship.totalStages}戦`
-                    : "日程準備中"
+                    ? t(`全${championship.totalStages}戦`, `${championship.totalStages} rounds`)
+                    : t("日程準備中", "Schedule to be announced")
               }
             </p>
           </div>
@@ -87,7 +105,7 @@ const isCompleted = championship.status === "completed";
       </div>
       <div
         class="relative mx-auto flex h-52 w-52 items-center justify-center sm:h-60 sm:w-60 lg:h-72 lg:w-72"
-        aria-label="チャンピオンシップマスコット くーちゃん"
+        aria-label={t("チャンピオンシップマスコット くーちゃん", "Ku-chan, championship mascot")}
       >
         <div
           class="absolute inset-[8%] rounded-full bg-gradient-to-br from-accent-light via-warm-100 to-forest-50 shadow-softer"
@@ -115,7 +133,10 @@ const isCompleted = championship.status === "completed";
           widths={[256, 384, 640]}
           sizes="(min-width: 1024px) 323px, (min-width: 640px) 269px, 233px"
           format="webp"
-          alt="ゴルフウェア姿で優勝トロフィーを掲げる、ともちゃん家のマスコット・くーちゃん"
+          alt={t(
+            "ゴルフウェア姿で優勝トロフィーを掲げる、ともちゃん家のマスコット・くーちゃん",
+            "Tomochan House mascot Ku-chan in golf clothes, holding the champion’s trophy"
+          )}
           width="1296"
           height="1213"
           loading="eager"

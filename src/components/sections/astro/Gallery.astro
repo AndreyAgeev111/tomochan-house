@@ -2,17 +2,21 @@
 import ScrollReveal from "../../common/astro/ScrollReveal.astro";
 import SectionTitle from "../../common/astro/SectionTitle.astro";
 import GalleryLightbox from "../react/GalleryLightbox";
-import { siteContent } from "../../../content/siteContent";
+import { getSiteContent } from "../../../content/localizedContent";
+import { getLocale } from "../../../i18n/utils";
+
+const locale = getLocale(Astro.url.pathname);
+const siteContent = getSiteContent(locale);
 
 const { gallery } = siteContent;
 ---
 
 <section id="gallery" class="py-12 md:py-20 bg-warm-50">
   <div class="max-w-6xl mx-auto px-4">
-    <SectionTitle title="写真" subtitle={gallery.description} />
+    <SectionTitle title={gallery.title} subtitle={gallery.description} />
 
     <ScrollReveal variant="photos">
-      <GalleryLightbox client:visible={{ rootMargin: "300px" }} images={gallery.images} />
+      <GalleryLightbox {locale} client:visible={{ rootMargin: "300px" }} images={gallery.images} />
     </ScrollReveal>
   </div>
 </section>

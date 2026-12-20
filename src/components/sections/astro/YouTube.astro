@@ -1,7 +1,12 @@
 ---
 import ScrollReveal from "../../common/astro/ScrollReveal.astro";
 import SectionTitle from "../../common/astro/SectionTitle.astro";
-import { siteContent } from "../../../content/siteContent";
+import { getSiteContent } from "../../../content/localizedContent";
+import { getLocale } from "../../../i18n/utils";
+
+const locale = getLocale(Astro.url.pathname);
+const en = locale === "en";
+const siteContent = getSiteContent(locale);
 
 const { youtube } = siteContent;
 ---
@@ -37,7 +42,7 @@ const { youtube } = siteContent;
             <span
               class="inline-block bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-semibold mb-4"
             >
-              🎬 ドキュメンタリー
+              {en ? "🎬 Documentary" : "🎬 ドキュメンタリー"}
             </span>
             <h3 class="text-3xl md:text-4xl font-bold text-warm-900 mb-2">
               {youtube.channelName}
@@ -68,7 +73,7 @@ const { youtube } = siteContent;
             class="inline-flex items-center gap-3 px-6 py-3 bg-red-600 hover:bg-red-700 text-white rounded-lg font-semibold transition-colors hover:shadow-lg"
           >
             <span class="text-xl">▶️</span>
-            <span>YouTubeでご覧ください</span>
+            <span>{en ? "Watch on YouTube" : "YouTubeでご覧ください"}</span>
           </a>
         </div>
       </ScrollReveal>

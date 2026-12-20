@@ -1,9 +1,17 @@
 ---
+import { getLocale } from "../../../i18n/utils";
+
 interface Props {
+  en?: string;
   phrases: string[];
 }
 
-const { phrases } = Astro.props;
+const { phrases, en } = Astro.props;
+const locale = getLocale(Astro.url.pathname);
 ---
 
-{phrases.map((phrase) => <span class="japanese-phrase">{phrase}</span>)}
+{
+  locale === "en" && en
+    ? en
+    : phrases.map((phrase) => <span class="japanese-phrase">{phrase}</span>)
+}

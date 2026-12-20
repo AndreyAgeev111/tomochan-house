@@ -1,5 +1,10 @@
 ---
-import { siteContent } from "../../../content/siteContent";
+import { getSiteContent } from "../../../content/localizedContent";
+import { getLocale } from "../../../i18n/utils";
+
+const locale = getLocale(Astro.url.pathname);
+const en = locale === "en";
+const siteContent = getSiteContent(locale);
 
 const { hero } = siteContent;
 ---
@@ -11,7 +16,7 @@ const { hero } = siteContent;
   <!-- A brief noren welcome: decorative, confined to the hero, never blocks input. -->
   <div class="noren" aria-hidden="true">
     <div class="noren-panel noren-left"><span>ともちゃん家</span></div>
-    <div class="noren-panel noren-right"><span>いらっしゃいませ</span></div>
+    <div class="noren-panel noren-right"><span>{en ? "Welcome" : "いらっしゃいませ"}</span></div>
   </div>
 
   <!-- Background decorative elements -->
@@ -37,7 +42,11 @@ const { hero } = siteContent;
       class="winter-welcome inline-flex items-center gap-2 mb-6 px-4 py-2 rounded-full shadow-soft animate-fade-in"
     >
       <img src="/cat-face.webp" alt="Tomochan" class="w-5 h-5 object-contain" />
-      <span class="text-sm font-bold">祝・2周年 · 12/11・12・13 記念イベント</span>
+      <span class="text-sm font-bold"
+        >{
+          en ? "Celebrating 2 years · December 11–13" : "祝・2周年 · 12/11・12・13 記念イベント"
+        }</span
+      >
     </a>
 
     <p class="winter-kicker">SEASON’S GREETINGS <span aria-hidden="true">✦</span> 2026–2027</p>
@@ -94,7 +103,7 @@ const { hero } = siteContent;
   <div
     class="absolute bottom-8 md:bottom-8 left-1/2 -translate-x-1/2 z-10 hidden md:flex flex-col items-center gap-2"
   >
-    <span class="text-sm text-warm-700 font-medium">スクロール</span>
+    <span class="text-sm text-warm-700 font-medium">{en ? "Scroll to explore" : "スクロール"}</span>
     <div class="hero-scroll-cue">
       <span class="text-2xl">↓</span>
     </div>
@@ -102,6 +111,14 @@ const { hero } = siteContent;
 </section>
 
 <style>
+  :global(html[lang="en"] .izakaya-home) #home .hero-title {
+    white-space: normal;
+  }
+
+  :global(html[lang="en"] .izakaya-home) #home .hero-cta {
+    white-space: normal;
+  }
+
   :global(.izakaya-home) #home {
     background:
       radial-gradient(ellipse at 0% 0%, #4263471c, transparent 42%),

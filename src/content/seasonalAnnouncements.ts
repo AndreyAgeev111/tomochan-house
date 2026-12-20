@@ -1,3 +1,5 @@
+import type { Locale } from "../i18n/utils";
+
 export type SeasonalAnnouncement = {
   id: string;
   theme: "golf" | "anniversary" | "party";
@@ -56,3 +58,44 @@ export const seasonalAnnouncements: SeasonalAnnouncement[] = [
     ],
   },
 ];
+
+const seasonalAnnouncementsEn: SeasonalAnnouncement[] = [
+  {
+    ...seasonalAnnouncements[0],
+    title: "Our 2nd anniversary celebration",
+    description:
+      "Thanks to everyone who has supported us, Tomochan House is turning two! To show our appreciation, we are celebrating for three days. Come and celebrate with us!",
+    date: "December 11–13, 2026 (Friday–Sunday)",
+    poster: seasonalAnnouncements[0].poster && {
+      ...seasonalAnnouncements[0].poster,
+      alt: "Tomochan House 2nd anniversary poster. December 11, 12 and 13, with extra-special otoshi appetizers throughout the event.",
+    },
+    details: [
+      {
+        label: "A special welcome appetizer",
+        value: "We will be serving extra-special otoshi appetizers throughout the celebration.",
+      },
+    ],
+  },
+  {
+    ...seasonalAnnouncements[1],
+    title: "Book your year-end party",
+    description:
+      "Celebrate the end of the year at Tomochan House. Gather your friends and enjoy a relaxed evening together.",
+    date: "Now taking bookings",
+    poster: seasonalAnnouncements[1].poster && {
+      ...seasonalAnnouncements[1].poster,
+      alt: "Tomochan House year-end party booking poster. Food and all-you-can-drink arrangements can be discussed. Book or inquire by Instagram DM or phone.",
+    },
+    details: [
+      {
+        label: "Food & all-you-can-drink",
+        value: "We can discuss arrangements to suit your group.",
+      },
+    ],
+  },
+];
+
+export function getSeasonalAnnouncements(locale: Locale): SeasonalAnnouncement[] {
+  return locale === "en" ? seasonalAnnouncementsEn : seasonalAnnouncements;
+}

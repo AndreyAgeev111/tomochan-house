@@ -2,14 +2,22 @@
 import ScrollReveal from "../../common/astro/ScrollReveal.astro";
 import SectionTitle from "../../common/astro/SectionTitle.astro";
 import PawPrints from "../../common/astro/PawPrints.astro";
-import { siteContent } from "../../../content/siteContent";
+import { getSiteContent } from "../../../content/localizedContent";
+import { getLocale } from "../../../i18n/utils";
+
+const locale = getLocale(Astro.url.pathname);
+const en = locale === "en";
+const siteContent = getSiteContent(locale);
 
 const { about } = siteContent;
 ---
 
 <section id="about" class="py-12 md:py-20 bg-white">
   <div class="max-w-6xl mx-auto px-4">
-    <SectionTitle title="お店について" subtitle="ともちゃん家のコンセプト" />
+    <SectionTitle
+      title={about.title}
+      subtitle={en ? "Make yourself at home" : "ともちゃん家のコンセプト"}
+    />
 
     <!-- Main content -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-8 mb-8 md:mb-16">
@@ -35,7 +43,9 @@ const { about } = siteContent;
         <div class="mb-3 md:mb-4 flex justify-center">
           <img
             src="/cat-face-happy-new-year.webp"
-            alt="クリスマスの帽子とケープを着たくーちゃん"
+            alt={en
+              ? "Ku-chan wearing a Christmas hat and cape"
+              : "クリスマスの帽子とケープを着たくーちゃん"}
             width="512"
             height="512"
             loading="lazy"

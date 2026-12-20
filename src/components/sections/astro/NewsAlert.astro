@@ -1,13 +1,20 @@
 ---
 import ScrollReveal from "../../common/astro/ScrollReveal.astro";
-import { siteContent } from "../../../content/siteContent";
+import { getSiteContent } from "../../../content/localizedContent";
+import { getLocale } from "../../../i18n/utils";
+
+const locale = getLocale(Astro.url.pathname);
+const en = locale === "en";
+const siteContent = getSiteContent(locale);
 
 const { news, instagram } = siteContent;
 ---
 
 <section class="py-12 bg-gradient-to-r from-accent-light to-warm-100">
   <div class="max-w-6xl mx-auto px-4">
-    <h3 class="text-2xl font-bold text-warm-900 mb-8 text-center">お知らせ</h3>
+    <h3 class="text-2xl font-bold text-warm-900 mb-8 text-center">
+      {en ? "Latest news" : "お知らせ"}
+    </h3>
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
       {
@@ -21,7 +28,7 @@ const { news, instagram } = siteContent;
                 <span class="text-2xl flex-shrink-0">{item.icon}</span>
                 <div>
                   <p class="text-xs text-warm-700 font-semibold mb-1">
-                    {new Date(item.date).toLocaleDateString("ja-JP")}
+                    {new Date(item.date).toLocaleDateString(en ? "en-US" : "ja-JP")}
                   </p>
                   <h4 class="font-bold text-warm-900 mb-2">{item.title}</h4>
                   <p class="text-sm text-warm-700 whitespace-pre-line">{item.content}</p>
@@ -50,7 +57,7 @@ const { news, instagram } = siteContent;
           class="inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-pink-500 to-rose-500 text-white rounded-lg font-bold hover:shadow-lg transition-shadow hover:scale-105 transform duration-300"
         >
           <span class="text-xl">📱</span>
-          <span>@{instagram.handle}をフォロー</span>
+          <span>{en ? `Follow @${instagram.handle}` : `@${instagram.handle}をフォロー`}</span>
         </a>
       </div>
     </ScrollReveal>

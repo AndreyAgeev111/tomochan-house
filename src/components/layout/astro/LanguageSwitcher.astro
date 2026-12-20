@@ -1,0 +1,82 @@
+---
+import { getLocale, localePath } from "../../../i18n/utils";
+
+const locale = getLocale(Astro.url.pathname);
+---
+
+<nav class="language-switcher" aria-label={locale === "en" ? "Language" : "言語"}>
+  <a
+    href={localePath(Astro.url.pathname, "ja")}
+    lang="ja"
+    hreflang="ja"
+    aria-label="日本語に切り替える"
+    aria-current={locale === "ja" ? "page" : undefined}
+    data-language-link>日本語</a
+  >
+  <a
+    href={localePath(Astro.url.pathname, "en")}
+    lang="en"
+    hreflang="en"
+    aria-label="Switch to English"
+    aria-current={locale === "en" ? "page" : undefined}
+    data-language-link>EN</a
+  >
+</nav>
+
+<script>
+  function updateLanguageLinks() {
+    document.querySelectorAll<HTMLAnchorElement>("[data-language-link]").forEach((link) => {
+      const target = new URL(link.href);
+      target.search = window.location.search;
+      target.hash = window.location.hash;
+      link.href = target.href;
+    });
+  }
+
+  updateLanguageLinks();
+  window.addEventListener("hashchange", updateLanguageLinks);
+  window.addEventListener("pageshow", updateLanguageLinks);
+  document.addEventListener("astro:page-load", updateLanguageLinks);
+</script>
+
+<style>
+  .language-switcher {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    padding: 2px;
+    border: 1px solid #d6c9b9;
+    border-radius: 999px;
+    background: #fffaf2;
+  }
+
+  .language-switcher a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    min-height: 29px;
+    padding-inline: 6px;
+    border-radius: 999px;
+    color: #685348;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+
+  .language-switcher a:hover {
+    background: #efe8da;
+  }
+
+  .language-switcher a[aria-current="page"] {
+    color: #fffaf2;
+    background: #29483d;
+    box-shadow: 0 1px 3px #29483d20;
+  }
+
+  .language-switcher a:focus-visible {
+    outline: 2px solid #846828;
+    outline-offset: 2px;
+  }
+</style>

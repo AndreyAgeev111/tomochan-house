@@ -1,3 +1,5 @@
+import { GolfLocaleContext, useGolfLocale } from "./GolfLocale";
+import type { Locale } from "../../../i18n/utils";
 import JapaneseText from "./JapaneseText";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -53,7 +55,14 @@ function chartColor(championship: Championship, standings: Standing[], playerId:
 
 const MEDALS = ["🥇", "🥈", "🥉"];
 
-function formatDate(date: string) {
+function formatDate(date: string, locale: Locale) {
+  if (locale === "en")
+    return new Intl.DateTimeFormat("en-GB", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      timeZone: "UTC",
+    }).format(new Date(`${date}T00:00:00Z`));
   const [year, month, day] = date.split("-");
   return `${year}年${Number(month)}月${Number(day)}日`;
 }
@@ -63,6 +72,7 @@ function roundForDisplay(value: number) {
 }
 
 function Movement({ value, isNew }: { value: number | null; isNew?: boolean }) {
+  const { t } = useGolfLocale();
   if (isNew || value === null) {
     return <span className="font-bold text-green-800 text-xs">NEW</span>;
   }
@@ -71,7 +81,7 @@ function Movement({ value, isNew }: { value: number | null; isNew?: boolean }) {
     return (
       <span className="inline-flex items-center gap-1 font-bold text-green-800">
         <TrendingUp size={15} aria-hidden="true" />
-        <span aria-label={`${value}順位アップ`}>↑{value}</span>
+        <span aria-label={t(`${value}順位アップ`, `Up ${value} places`)}>↑{value}</span>
       </span>
     );
   }
@@ -80,13 +90,15 @@ function Movement({ value, isNew }: { value: number | null; isNew?: boolean }) {
     return (
       <span className="inline-flex items-center gap-1 font-bold text-rose-800">
         <TrendingDown size={15} aria-hidden="true" />
-        <span aria-label={`${Math.abs(value)}順位ダウン`}>↓{Math.abs(value)}</span>
+        <span aria-label={t(`${Math.abs(value)}順位ダウン`, `Down ${Math.abs(value)} places`)}>
+          ↓{Math.abs(value)}
+        </span>
       </span>
     );
   }
 
   return (
-    <span className="text-warm-500 font-bold" aria-label="順位変動なし">
+    <span className="text-warm-500 font-bold" aria-label={t("順位変動なし", "No change in rank")}>
       —
     </span>
   );
@@ -101,6 +113,7 @@ function Podium({
   onOpenPlayer: (id: string) => void;
   isCompleted: boolean;
 }) {
+  const { t, rank } = useGolfLocale();
   const reduced = useReducedMotion();
   const topThree = standings.slice(0, 3);
 
@@ -118,7 +131,9 @@ function Podium({
           id="podium-title"
           className="scroll-mt-24 text-2xl md:text-3xl font-bold text-warm-900 mt-1"
         >
-          {isCompleted ? "シーズン最終トップ3" : "現在のトップ3"}
+          {isCompleted
+            ? t("シーズン最終トップ3", "Season’s final top 3")
+            : t("現在のトップ3", "Current top 3")}
         </h2>
       </div>
 
@@ -151,14 +166,16 @@ function Podium({
               } hover:-translate-y-1`}
             >
               <div className="flex items-start justify-between">
-                <span className="text-3xl" aria-label={`${standing.rank}位`}>
+                <span className="text-3xl" aria-label={rank(standing.rank)}>
                   {MEDALS[standing.rank - 1]}
                 </span>
                 <Movement value={standing.movement} isNew={standing.isNew} />
               </div>
 
               <div className="mt-5 min-w-0 border-l-4 border-accent-dark pl-3">
-                <p className="text-xs text-warm-600">総合 {standing.rank}位</p>
+                <p className="text-xs text-warm-600">
+                  {t(`総合 ${rank(standing.rank)}`, `Overall ${rank(standing.rank)}`)}
+                </p>
                 <p className="mt-1 font-bold text-3xl tracking-tight text-warm-900 truncate">
                   {standing.player.name}
                 </p>
@@ -195,6 +212,7 @@ function PlayerProfileModal({
   onClose: () => void;
   onShowInChart: (id: string) => void;
 }) {
+  const { locale, t, rank, round, course } = useGolfLocale();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLElement>(null);
   const reducedMotion = useReducedMotion();
@@ -349,7 +367,7 @@ function PlayerProfileModal({
             ref={closeButtonRef}
             type="button"
             onClick={onClose}
-            aria-label="選手プロフィールを閉じる"
+            aria-label={t("選手プロフィールを閉じる", "Close player profile")}
             className="w-10 h-10 flex-shrink-0 rounded-lg flex items-center justify-center text-warm-700 hover:bg-warm-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-dark"
           >
             <X size={20} />
@@ -359,15 +377,15 @@ function PlayerProfileModal({
         <div className="p-5 sm:p-6">
           <div className="grid grid-cols-3 gap-2 sm:gap-3">
             <div className="rounded-xl bg-white border border-warm-200 p-3 text-center">
-              <p className="text-xs text-warm-600">現在順位</p>
-              <p className="mt-1 text-xl font-bold text-warm-900">{standing.rank}位</p>
+              <p className="text-xs text-warm-600">{t("現在順位", "Rank")}</p>
+              <p className="mt-1 text-xl font-bold text-warm-900">{rank(standing.rank)}</p>
             </div>
             <div className="rounded-xl bg-white border border-warm-200 p-3 text-center">
-              <p className="text-xs text-warm-600">追加pt</p>
+              <p className="text-xs text-warm-600">{t("追加pt", "Bonus pt")}</p>
               <p className="mt-1 text-xl font-bold text-forest-800">+{standing.bonusPoints}</p>
             </div>
             <div className="rounded-xl bg-accent-light border border-accent p-3 text-center">
-              <p className="text-xs text-warm-700">合計</p>
+              <p className="text-xs text-warm-700">{t("合計", "Total")}</p>
               <p className="mt-1 text-xl font-bold text-warm-900">{standing.totalPoints}pt</p>
             </div>
           </div>
@@ -375,7 +393,7 @@ function PlayerProfileModal({
           <div className="mt-6">
             <h4 className="font-bold text-warm-900 flex items-center gap-2">
               <Award size={18} aria-hidden="true" />
-              各戦の成績
+              {t("各戦の成績", "Results by round")}
             </h4>
 
             <div className="mt-3 grid gap-3">
@@ -393,23 +411,23 @@ function PlayerProfileModal({
                     <div key={stage} className="rounded-xl bg-white border border-warm-200 p-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          <p className="font-bold text-warm-900">第{stage}戦</p>
+                          <p className="font-bold text-warm-900">{round(stage)}</p>
                           {stageMeta && (
                             <p className="text-xs text-warm-500 mt-0.5">
-                              {formatDate(stageMeta.date)}
-                              {stageMeta.location ? ` · ${stageMeta.location}` : ""}
+                              {formatDate(stageMeta.date, locale)}
+                              {stageMeta.location ? ` · ${course(stageMeta.location)}` : ""}
                             </p>
                           )}
                         </div>
 
                         {result ? (
                           <span className="rounded-full bg-accent-light px-3 py-1 text-xs font-bold text-warm-900">
-                            {result.rank}位 · {championshipPointsForRank(result.rank)}
+                            {rank(result.rank)} · {championshipPointsForRank(result.rank)}
                             pt
                           </span>
                         ) : (
                           <span className="text-sm font-bold text-warm-400">
-                            {future ? "未開催" : "不参加"}
+                            {future ? t("未開催", "Upcoming") : t("不参加", "Did not play")}
                           </span>
                         )}
                       </div>
@@ -441,7 +459,7 @@ function PlayerProfileModal({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h4 className="font-bold text-warm-900 flex items-center gap-2">
                 <Gift size={18} aria-hidden="true" />
-                追加ポイント
+                {t("追加ポイント", "Bonus points")}
               </h4>
             </div>
 
@@ -454,7 +472,7 @@ function PlayerProfileModal({
                   >
                     <div>
                       <p className="text-sm font-bold text-forest-950">{bonus.label}</p>
-                      <p className="text-xs text-forest-800 mt-0.5">第{bonus.stage}戦</p>
+                      <p className="text-xs text-forest-800 mt-0.5">{round(bonus.stage)}</p>
                     </div>
                     <span className="font-bold text-forest-900">+{BONUS_POINTS_PER_ACTION}pt</span>
                   </li>
@@ -462,7 +480,7 @@ function PlayerProfileModal({
               </ul>
             ) : (
               <p className="mt-3 rounded-lg bg-warm-100 px-4 py-3 text-sm text-warm-600">
-                追加ポイントはありません。
+                {t("追加ポイントはありません。", "No bonus points recorded.")}
               </p>
             )}
           </div>
@@ -484,7 +502,12 @@ function PlayerProfileModal({
               }}
               className="w-full min-h-12 rounded-xl surface-forest text-white font-bold disabled:bg-warm-300 disabled:text-warm-500 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-dark"
             >
-              {canTrend ? "この選手をグラフで見る" : "グラフ表示には2戦以上の出場が必要です"}
+              {canTrend
+                ? t("この選手をグラフで見る", "Show this player on the chart")
+                : t(
+                    "グラフ表示には2戦以上の出場が必要です",
+                    "At least two appearances are needed to show a chart"
+                  )}
             </button>
           </div>
         </div>
@@ -504,6 +527,7 @@ function Leaderboard({
   instagramUrl: string;
   onOpenPlayer: (id: string) => void;
 }) {
+  const { t, href, round } = useGolfLocale();
   return (
     <section
       aria-labelledby="leaderboard-title"
@@ -516,12 +540,17 @@ function Leaderboard({
             id="leaderboard-title"
             className="scroll-mt-24 text-2xl md:text-3xl font-bold text-warm-900"
           >
-            {championship.status === "completed" ? "シーズン最終ランキング" : "総合ランキング"}
+            {championship.status === "completed"
+              ? t("シーズン最終ランキング", "Final season standings")
+              : t("総合ランキング", "Overall standings")}
           </h2>
           <a
-            href="/golf-rules/"
-            aria-label="くーちゃんとポイントルールを見る"
-            title="ポイントルール"
+            href={href("/golf-rules/")}
+            aria-label={t(
+              "くーちゃんとポイントルールを見る",
+              "Learn the points rules with Ku-chan"
+            )}
+            title={t("ポイントルール", "Points rules")}
             className="inline-flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full border border-accent-dark bg-accent-light text-xl font-bold text-warm-900 shadow-softer transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-dark"
           >
             <span aria-hidden="true">?</span>
@@ -529,6 +558,7 @@ function Leaderboard({
         </div>
         <p className="text-sm text-warm-600 mt-2">
           <JapaneseText
+            en="Rank points use the Formula One scoring system, plus bonus points. Tap a player’s name to see their results."
             phrases={[
               "フォーミュラ方式の",
               "順位ポイント +",
@@ -558,7 +588,7 @@ function Leaderboard({
                       scope="col"
                       className="sticky left-0 z-20 min-w-[165px] bg-warm-100 px-3 py-4 text-left"
                     >
-                      順位 / 氏名
+                      {t("順位 / 氏名", "Rank / Player")}
                     </th>
 
                     {Array.from(
@@ -573,7 +603,7 @@ function Leaderboard({
                             index >= championship.completedStages ? "text-warm-400" : ""
                           }`}
                         >
-                          第{index + 1}戦
+                          {round(index + 1)}
                           {championship.stages.find((stage) => stage.stage === index + 1)?.date && (
                             <span className="block mt-1 text-sm font-normal">
                               {championship.stages
@@ -587,13 +617,13 @@ function Leaderboard({
                     )}
 
                     <th scope="col" className="min-w-[78px] px-2 py-4 text-center">
-                      追加pt
+                      {t("追加pt", "Bonus pt")}
                     </th>
                     <th scope="col" className="min-w-[86px] px-3 py-4 text-center">
-                      合計
+                      {t("合計", "Total")}
                     </th>
                     <th scope="col" className="min-w-[70px] px-2 py-4 text-center">
-                      変動
+                      {t("変動", "Change")}
                     </th>
                   </tr>
                 </thead>
@@ -674,11 +704,14 @@ function Leaderboard({
         </div>
       </div>
 
-      <p className="text-xs text-warm-500 md:hidden">← 表は横にスワイプできます →</p>
+      <p className="text-xs text-warm-500 md:hidden">
+        {t("← 表は横にスワイプできます →", "← Swipe to view the full table →")}
+      </p>
 
       <div className="mt-4 flex flex-col gap-3 rounded-xl border border-warm-200 bg-warm-50 p-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm leading-relaxed text-warm-700">
           <JapaneseText
+            en="Names are shown as initials or nicknames. To update your displayed nickname, send Tomochan House a DM on Instagram."
             phrases={[
               "お名前はイニシャルで",
               "表示しています。",
@@ -697,8 +730,8 @@ function Leaderboard({
           className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-accent-light px-4 py-2 text-sm font-bold text-warm-900 transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-dark"
         >
           <span aria-hidden="true">📱</span>
-          InstagramでDM
-          <span className="sr-only">（新しいタブで開きます）</span>
+          {t("InstagramでDM", "DM on Instagram")}
+          <span className="sr-only">{t("（新しいタブで開きます）", "(opens in a new tab)")}</span>
         </a>
       </div>
     </section>
@@ -756,6 +789,7 @@ function EvolutionChart({
   setHovered: (value: Hovered) => void;
   onSelect: (id: string) => void;
 }) {
+  const { t, rank, round } = useGolfLocale();
   const eligible = trendEligibleStandings(standings);
   const visibleIds = eligible
     .filter((standing) => visible.has(standing.player.id))
@@ -806,9 +840,14 @@ function EvolutionChart({
     return (
       <div className="min-h-[260px] flex items-center justify-center rounded-xl border border-dashed border-warm-300 bg-warm-50 px-6 text-center">
         <div>
-          <p className="text-lg font-bold text-warm-900">表示する選手がいません</p>
+          <p className="text-lg font-bold text-warm-900">
+            {t("表示する選手がいません", "No players selected")}
+          </p>
           <p className="mt-2 text-sm text-warm-600">
-            <JapaneseText phrases={["2戦以上出場した", "選手を選択してください。"]} />
+            <JapaneseText
+              en="Select a player who has competed in at least two rounds."
+              phrases={["2戦以上出場した", "選手を選択してください。"]}
+            />
           </p>
         </div>
       </div>
@@ -831,11 +870,16 @@ function EvolutionChart({
             showForecast ? "min-w-[760px]" : "min-w-[540px]"
           } w-full md:min-w-0`}
         >
-          <title id="chart-title">{mode === "rank" ? "順位推移" : "累計ポイント推移"}</title>
+          <title id="chart-title">
+            {mode === "rank"
+              ? t("順位推移", "Rank history")
+              : t("累計ポイント推移", "Cumulative points history")}
+          </title>
           <desc id="chart-desc">
-            2戦以上出場した選手の
-            {mode === "rank" ? "全参加者の中での総合順位" : "累計チャンピオンシップポイント"}
-            の推移です。
+            {t(
+              `2戦以上出場した選手の${mode === "rank" ? "全参加者の中での総合順位" : "累計チャンピオンシップポイント"}の推移です。`,
+              `History of ${mode === "rank" ? "overall rankings among all participants" : "cumulative championship points"} for players with at least two appearances.`
+            )}
           </desc>
 
           {(mode === "rank"
@@ -853,7 +897,7 @@ function EvolutionChart({
               <g key={`${mode}-${index}`}>
                 <line x1={left} x2={width - right} y1={y} y2={y} stroke="#ede6d9" />
                 <text x={left - 10} y={y + 4} textAnchor="end" fontSize="12" fill="#7d6456">
-                  {mode === "rank" ? `${Math.round(value)}位` : Math.round(value)}
+                  {mode === "rank" ? rank(Math.round(value)) : Math.round(value)}
                 </text>
               </g>
             );
@@ -884,7 +928,8 @@ function EvolutionChart({
                     fontSize="12"
                     fill="#7d6456"
                   >
-                    第{stage}戦{future ? " 予測" : ""}
+                    {round(stage)}
+                    {future ? t(" 予測", " forecast") : ""}
                   </text>
                 </g>
               );
@@ -972,13 +1017,16 @@ function EvolutionChart({
                         stroke="transparent"
                         tabIndex={0}
                         role="button"
-                        aria-label={`${standing.player.name} 第${point.stage}戦 ${
-                          point.isForecast ? "予測" : point.participated ? "" : "不参加 "
-                        }${
-                          mode === "rank"
-                            ? `${point.rank}位`
-                            : `${roundForDisplay(point.cumulativePoints)}ポイント`
-                        }`}
+                        aria-label={t(
+                          `${standing.player.name} 第${point.stage}戦 ${
+                            point.isForecast ? "予測" : point.participated ? "" : "不参加 "
+                          }${
+                            mode === "rank"
+                              ? `${point.rank}位`
+                              : `${roundForDisplay(point.cumulativePoints)}ポイント`
+                          }`,
+                          `${standing.player.name} ${round(point.stage)} ${point.isForecast ? "forecast" : point.participated ? "" : "did not play "}${mode === "rank" ? rank(point.rank) : `${roundForDisplay(point.cumulativePoints)} points`}`
+                        )}
                         onMouseEnter={() =>
                           setHovered({
                             playerId: standing.player.id,
@@ -1028,6 +1076,7 @@ function EvolutionChart({
 
       <p className="mt-1 text-xs text-warm-500 md:hidden">
         <JapaneseText
+          en="← Swipe to explore the chart. Tap a point to highlight a player. →"
           phrases={[
             "← グラフは横に",
             "スワイプできます。",
@@ -1042,17 +1091,23 @@ function EvolutionChart({
           <div className="inline-flex flex-wrap gap-x-3 gap-y-1 rounded-lg bg-warm-50 border border-warm-200 px-3 py-2 text-sm text-warm-800">
             <strong className="text-warm-900">{activeStanding.player.name}</strong>
             <span>
-              第{hovered.stage}戦 · {activePoint.rank === null ? "未出場" : `${activePoint.rank}位`}
-              {activePoint.isForecast ? "（予測）" : !activePoint.participated ? "（不参加）" : ""}
+              {round(hovered.stage)} ·{" "}
+              {activePoint.rank === null ? t("未出場", "Not yet played") : rank(activePoint.rank)}
+              {activePoint.isForecast
+                ? t("（予測）", " (forecast)")
+                : !activePoint.participated
+                  ? t("（不参加）", " (did not play)")
+                  : ""}
             </span>
             <span>
-              累計 {roundForDisplay(activePoint.cumulativePoints)}
+              {t("累計", "Total")} {roundForDisplay(activePoint.cumulativePoints)}
               pt
             </span>
           </div>
         ) : (
           <p className="text-xs text-warm-500 pt-2">
             <JapaneseText
+              en="Hover over or tap a point to see details."
               phrases={["点にカーソルを合わせるか、", "タップすると", "詳細を表示します。"]}
             />
           </p>
@@ -1062,13 +1117,14 @@ function EvolutionChart({
   );
 }
 
-export default function GolfChampionship({
+function GolfChampionshipContent({
   championship,
   instagramUrl,
 }: {
   championship: Championship;
   instagramUrl: string;
 }) {
+  const { locale, t, href, rank, forecastStatus } = useGolfLocale();
   const standings = useMemo(() => buildStandings(championship), [championship]);
   const forecasts = useMemo(
     () => buildForecasts(championship, standings),
@@ -1150,26 +1206,32 @@ export default function GolfChampionship({
             className="mt-3 text-2xl font-bold leading-relaxed text-warm-900 md:text-3xl"
           >
             {championship.status === "upcoming"
-              ? "新シーズンはまもなく開幕"
-              : "結果はまだありません"}
+              ? t("新シーズンはまもなく開幕", "The new season starts soon")
+              : t("結果はまだありません", "No results yet")}
           </h2>
           <p className="mt-4 text-base leading-loose text-warm-700">
-            参加者・大会結果は、決まり次第こちらでお知らせします。
+            {t(
+              "参加者・大会結果は、決まり次第こちらでお知らせします。",
+              "Participants and results will be announced here once confirmed."
+            )}
             <br />
-            シーズンの最初の一打から、みんなの記録を重ねていきましょう。
+            {t(
+              "シーズンの最初の一打から、みんなの記録を重ねていきましょう。",
+              "We look forward to sharing everyone’s progress from the first tee shot."
+            )}
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <a
-              href="/golf-rules/"
+              href={href("/golf-rules/")}
               className="rounded-full bg-forest-800 px-6 py-3 font-bold text-white hover:bg-forest-900"
             >
-              ポイントルール
+              {t("ポイントルール", "Points rules")}
             </a>
             <a
-              href="/#events"
+              href={href("/#events")}
               className="rounded-full border border-warm-300 px-6 py-3 font-bold text-warm-800 hover:bg-warm-50"
             >
-              イベントのお知らせ
+              {t("イベントのお知らせ", "Event announcements")}
             </a>
           </div>
         </div>
@@ -1200,10 +1262,11 @@ export default function GolfChampionship({
                 id="analytics-title"
                 className="text-2xl md:text-3xl font-bold text-warm-900 scroll-mt-24"
               >
-                チャンピオンシップの推移
+                {t("チャンピオンシップの推移", "Championship progress")}
               </h2>
               <p className="text-sm text-warm-600 mt-2 max-w-2xl">
                 <JapaneseText
+                  en={`Charts include players with at least two appearances. ${canForecast ? "Results from only one round are not used for forecasts. " : ""}Rankings include all participants and do not change when you show or hide a player.${canForecast ? " Players without forecasts retain their current points for comparison." : ""}`}
                   phrases={[
                     "トレンドは",
                     "2戦以上出場した",
@@ -1223,7 +1286,7 @@ export default function GolfChampionship({
               <div
                 className="inline-flex bg-white rounded-lg p-1 shadow-softer"
                 role="group"
-                aria-label="グラフ表示"
+                aria-label={t("グラフ表示", "Chart display")}
               >
                 <button
                   type="button"
@@ -1236,7 +1299,7 @@ export default function GolfChampionship({
                     mode === "rank" ? "bg-accent text-warm-900" : "text-warm-700"
                   }`}
                 >
-                  順位推移
+                  {t("順位推移", "Rank history")}
                 </button>
 
                 <button
@@ -1250,7 +1313,7 @@ export default function GolfChampionship({
                     mode === "points" ? "bg-accent text-warm-900" : "text-warm-700"
                   }`}
                 >
-                  累計ポイント
+                  {t("累計ポイント", "Cumulative points")}
                 </button>
               </div>
 
@@ -1268,7 +1331,7 @@ export default function GolfChampionship({
                       : "bg-white text-warm-800 border-warm-300"
                   }`}
                 >
-                  予測を表示
+                  {t("予測を表示", "Show forecast")}
                 </button>
               )}
             </div>
@@ -1278,7 +1341,10 @@ export default function GolfChampionship({
             <div className="flex flex-col gap-3 mb-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs font-bold text-warm-600">
-                  トレンド対象 {visible.size}/{eligible.length}人
+                  {t(
+                    `トレンド対象 ${visible.size}/${eligible.length}人`,
+                    `Players shown: ${visible.size}/${eligible.length}`
+                  )}
                 </p>
 
                 <div className="flex flex-wrap gap-2">
@@ -1292,7 +1358,7 @@ export default function GolfChampionship({
                       className="min-h-10 px-3 py-2 rounded-lg border border-forest-700 bg-forest-50 text-xs font-bold text-forest-900 inline-flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-dark"
                     >
                       <X size={14} aria-hidden="true" />
-                      ハイライト解除
+                      {t("ハイライト解除", "Clear highlight")}
                     </button>
                   )}
 
@@ -1305,7 +1371,7 @@ export default function GolfChampionship({
                     disabled={visible.size === eligible.length}
                     className="min-h-10 px-3 py-2 rounded-lg border border-warm-300 bg-warm-50 text-xs font-bold text-warm-800 disabled:opacity-40 disabled:cursor-not-allowed"
                   >
-                    全員表示
+                    {t("全員表示", "Show all")}
                   </button>
 
                   <button
@@ -1318,7 +1384,7 @@ export default function GolfChampionship({
                     disabled={visible.size === 0}
                     className="min-h-10 px-3 py-2 rounded-lg border border-warm-300 bg-white text-xs font-bold text-warm-700 disabled:opacity-40 disabled:cursor-not-allowed"
                   >
-                    全員非表示
+                    {t("全員非表示", "Hide all")}
                   </button>
                 </div>
               </div>
@@ -1393,30 +1459,40 @@ export default function GolfChampionship({
                   </div>
                   <p className="text-2xl font-bold mt-3">{selectedStanding.player.name}</p>
                   <p className="text-forest-100 mt-1">
-                    現在 {selectedStanding.rank}位 · {selectedForecast.status}
+                    {t(
+                      `現在 ${selectedStanding.rank}位 · ${selectedForecast.status}`,
+                      `Current ${rank(selectedStanding.rank)} · ${forecastStatus(selectedForecast.status)}`
+                    )}
                   </p>
 
                   <div className="grid grid-cols-2 gap-3 mt-6 text-sm tabular-nums">
                     <div>
-                      <p className="text-forest-200">首位との差</p>
+                      <p className="text-forest-200">{t("首位との差", "Gap to leader")}</p>
                       <p className="text-xl font-bold">
                         {selectedForecast.gapToLeader}
                         pt
                       </p>
                     </div>
                     <div>
-                      <p className="text-forest-200">残り試合</p>
-                      <p className="text-xl font-bold">{selectedForecast.remainingStages}戦</p>
+                      <p className="text-forest-200">{t("残り試合", "Rounds remaining")}</p>
+                      <p className="text-xl font-bold">
+                        {t(
+                          `${selectedForecast.remainingStages}戦`,
+                          `${selectedForecast.remainingStages} rounds`
+                        )}
+                      </p>
                     </div>
                     <div>
-                      <p className="text-forest-200">現在の平均</p>
+                      <p className="text-forest-200">{t("現在の平均", "Current average")}</p>
                       <p className="text-xl font-bold">
                         {selectedForecast.currentAverage}
                         pt
                       </p>
                     </div>
                     <div>
-                      <p className="text-forest-200">首位争いの目安</p>
+                      <p className="text-forest-200">
+                        {t("首位争いの目安", "Average needed to lead")}
+                      </p>
                       <p className="text-xl font-bold">
                         {selectedForecast.requiredAverageToLead}
                         pt
@@ -1428,16 +1504,25 @@ export default function GolfChampionship({
                 <div className="bg-white rounded-xl p-6 shadow-soft border border-warm-200">
                   <div className="flex flex-wrap items-center gap-2 text-warm-900 font-bold">
                     <Flag size={18} aria-hidden="true" />
-                    予測最終順位
-                    <span className="text-2xl ml-1">{selectedForecast.projectedRankRange}</span>
+                    {t("予測最終順位", "Projected final rank")}
+                    <span className="text-2xl ml-1">
+                      {locale === "en"
+                        ? selectedForecast.projectedRankRange.replaceAll("位", "")
+                        : selectedForecast.projectedRankRange}
+                    </span>
                   </div>
 
                   <p className="mt-4 text-warm-700 leading-relaxed">
-                    {selectedForecast.explanation}
+                    {locale === "en"
+                      ? selectedForecast.projectedRank === 1
+                        ? `At the current results pace, the projected final rank is ${selectedForecast.projectedRankRange.replaceAll("位", "")}. Future bonus points are excluded; only placing points from each round are conservatively projected.`
+                        : `At the current results pace, the projected final rank is ${selectedForecast.projectedRankRange.replaceAll("位", "")}. To compete for the lead, around ${selectedForecast.requiredAverageToLead} points per round are needed over the remaining ${selectedForecast.remainingStages} rounds.`
+                      : selectedForecast.explanation}
                   </p>
 
                   <p className="mt-5 text-xs text-warm-500">
                     <JapaneseText
+                      en="Forecasts are estimates based on points from at least two rounds, with short-term trends gradually reduced. Future bonus points are excluded."
                       phrases={[
                         "追加ポイントは",
                         "将来予測には",
@@ -1469,6 +1554,7 @@ export default function GolfChampionship({
                 <Focus size={20} className="mt-0.5 flex-shrink-0" aria-hidden="true" />
                 <p>
                   <JapaneseText
+                    en="To see a forecast, select a player with at least two appearances by tapping a point on the chart."
                     phrases={[
                       "予測カードを見るには、",
                       "グラフ上の点から",
@@ -1490,5 +1576,17 @@ export default function GolfChampionship({
         onShowInChart={selectForChart}
       />
     </>
+  );
+}
+
+export default function GolfChampionship(props: {
+  championship: Championship;
+  instagramUrl: string;
+  locale?: Locale;
+}) {
+  return (
+    <GolfLocaleContext.Provider value={props.locale ?? "ja"}>
+      <GolfChampionshipContent {...props} />
+    </GolfLocaleContext.Provider>
   );
 }

@@ -76,13 +76,16 @@ export function initChampionCelebration() {
       } catch {
         // A rejected resume from an earlier click must not close a newer fanfare.
         if (audio === requestedAudio) stopAudio();
-        if (wish && !disposed) wish.textContent = "優勝おめでとうございます！";
+        if (wish && !disposed)
+          wish.textContent = card.dataset.championCongratulations ?? "優勝おめでとうございます！";
       }
     };
 
     const onReplay = () => {
       observer?.disconnect();
-      if (wish) wish.textContent = "優勝おめでとうございます！ みんなでお祝いしましょう。";
+      if (wish)
+        wish.textContent =
+          card.dataset.championWishText ?? "優勝おめでとうございます！ みんなでお祝いしましょう。";
       celebrate();
     };
 

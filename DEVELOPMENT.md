@@ -23,17 +23,19 @@ There is no `clean` script. Root documentation is outside the `format:check` glo
 
 ```text
 src/
-  pages/                 index.astro, golf-results.astro, golf-results/2027.astro, golf-rules.astro
+  pages/                 Japanese routes plus matching English wrappers under en/
   layouts/               MainLayout.astro: metadata, shared navigation, analytics
   components/
     common/astro/        ScrollReveal, WinkingCat, SectionTitle, StructuredData, PawPrints
-    layout/astro/        Header, Footer
+    layout/astro/        Header, LanguageSwitcher, Footer
     layout/react/        StickyNav
     sections/astro/      Homepage sections
     sections/react/      MenuFilter, Calendar, GalleryLightbox, FAQ, MapWithMarker
     golf/astro/          GolfPageHero, GolfRewards, JapaneseText
     golf/react/          GolfChampionship, JapaneseText
-  content/               siteContent.ts, golfChampionship.ts, golfTournament.ts, seasonalAnnouncements.ts
+  content/               siteContent.ts, siteContent.en.ts, localizedContent.ts, golfChampionship.ts,
+                         golfTournament.ts, seasonalAnnouncements.ts
+  i18n/                  utils.ts: locale detection and route helpers
   styles/                global.css
   utils/                 scrollReveal.ts, golfChampionshipUtils.ts, animation.ts
   config/                animation.config.ts
@@ -43,6 +45,32 @@ tests/                   Scoring and scroll-reveal regression tests
 
 Astro renders content at build time. There is no application server or database. JSX does not automatically imply client
 JavaScript: MapWithMarker renders static markup without a hydration directive.
+
+### Localization / 多言語対応
+
+日本語は `/`、英語は `/en/` が起点です。店舗トップ・2026年ゴルフ結果・2027年シーズン・ルールの4ページを
+両言語で生成します。言語はURLで決まり、ヘッダーの切替はページ・クエリ・セクションIDを保持します。
+本文を更新する際は英訳も確認してください。ポスター画像は日本語の原本を共用します。
+
+Japanese routes remain at `/`, `/golf-results/`, `/golf-results/2027/` and `/golf-rules/`; their English counterparts
+use the `/en/` prefix. English page wrappers reuse the shared pages. `src/i18n/utils.ts` provides `Locale`,
+`getLocale(pathname)`, `stripLocale(path)` and `localePath(path, locale)`. The URL determines the language.
+`LanguageSwitcher.astro` keeps the page and, with JavaScript, its query string and hash; internal links use
+`localePath` to retain the language. Shared section IDs must match in both languages.
+
+- Main content: use `getSiteContent(locale)` from `src/content/localizedContent.ts`. Japanese content is in
+  `siteContent.ts`; English copy is in `siteContent.en.ts`, which reuses shared prices, links and calendar data.
+- Event content: `getGolfTournament(locale)` in `golfTournament.ts` and `getSeasonalAnnouncements(locale)` in
+  `seasonalAnnouncements.ts` provide translated details. Posters remain the original Japanese artwork.
+- Astro components derive the locale from `Astro.url.pathname`. Pass `locale` explicitly to React islands that
+  render localized controls, so server-rendered content and hydrated interactions use the same language. FAQ receives
+  translated question and answer data.
+- Update both languages when adding or reordering news, events, reviews or gallery images. Golf scoring, player IDs
+  and season results are shared; translate labels without changing those facts.
+
+Check all eight routes after localization changes, including language switching from a section anchor, menu filters,
+calendar labels, gallery controls and golf interactions. Check both languages on mobile and desktop. MainLayout sets
+the document language, localized metadata, canonical URL and alternate-language links.
 
 ### Hydration
 
@@ -67,7 +95,7 @@ JavaScript: MapWithMarker renders static markup without a hydration directive.
   four-second silent confetti/fireworks celebration when visible; sound requires the fanfare button. Reduced motion
   disables visual effects, and leaving or hiding the page stops effects and audio.
 - `NewYearDecor.astro` adds the shared garland and homepage-only CSS snowfall (42 flakes on desktop, 22 on mobile).
-  `winterWeather.ts` pauses snow when the document is hidden or reduced motion is enabled. The Japanese pause button
+  `winterWeather.ts` pauses snow when the document is hidden or reduced motion is enabled. The localized pause button
   stores the visitor's choice locally. Snowfall and its control appear only after scrolling beyond the hero, and
   disappear when returning to it. Without JavaScript, the snowfall stays hidden.
 - `WinterJourney.astro` starts after the homepage hero. Its opaque section panels reserve side gutters and ten
@@ -88,8 +116,9 @@ see [performance](docs/PERFORMANCE.md).
 ### Styling and responsive behavior
 
 Colors, fonts and utilities: `tailwind.config.mjs`. Shared theme overrides and animations: `src/styles/global.css`.
-Tailwind breakpoints retain their defaults: sm 640, md 768, lg 1024 px. StickyNav switches at 768 px, while the header's
-full navigation uses lg. There is no single universal mobile breakpoint.
+Tailwind breakpoints retain their defaults: sm 640, md 768, lg 1024 px. StickyNav switches at 768 px. Preserve the
+original Japanese layout when localizing; any text-wrapping adaptations should be scoped to English. The header keeps
+the complete navigation list and adds the language switch beside the existing controls.
 
 The hero uses `min-height: 100svh` so tall screens are not capped at 900 px. Preserve content overflow on short screens.
 Test widths 360, 390, 412, 768 and 1280 px, landscape, keyboard focus and reduced motion.

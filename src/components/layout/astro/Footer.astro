@@ -1,5 +1,10 @@
 ---
-import { siteContent } from "../../../content/siteContent";
+import { getSiteContent } from "../../../content/localizedContent";
+import { getLocale, localePath } from "../../../i18n/utils";
+
+const locale = getLocale(Astro.url.pathname);
+const isEnglish = locale === "en";
+const siteContent = getSiteContent(locale);
 
 const { business } = siteContent;
 ---
@@ -28,14 +33,14 @@ const { business } = siteContent;
 
       <!-- Address & Access -->
       <div>
-        <h4 class="font-bold mb-4">アクセス</h4>
+        <h4 class="font-bold mb-4">{isEnglish ? "Find us" : "アクセス"}</h4>
         <p class="text-sm text-warm-200 mb-2">{business.address}</p>
         <p class="text-sm text-warm-300">{business.addressShort}</p>
       </div>
 
       <!-- Hours -->
       <div>
-        <h4 class="font-bold mb-4">営業時間</h4>
+        <h4 class="font-bold mb-4">{isEnglish ? "Opening hours" : "営業時間"}</h4>
         <div class="text-sm text-warm-200 space-y-1">
           {
             business.hours.map((h) => (
@@ -50,16 +55,24 @@ const { business } = siteContent;
 
       <!-- Links -->
       <div>
-        <h4 class="font-bold mb-4">その他</h4>
+        <h4 class="font-bold mb-4">{isEnglish ? "More" : "その他"}</h4>
         <ul class="text-sm space-y-2 text-warm-200">
           <li>
-            <a href="/#contact" class="hover:text-accent-light transition-colors"> お問い合わせ </a>
+            <a
+              href={localePath("/#contact", locale)}
+              class="hover:text-accent-light transition-colors"
+              >{isEnglish ? "Contact us" : "お問い合わせ"}</a
+            >
           </li>
           <li>
-            <a href="#" class="hover:text-accent-light transition-colors"> プライバシーポリシー </a>
+            <a href="#" class="hover:text-accent-light transition-colors"
+              >{isEnglish ? "Privacy policy" : "プライバシーポリシー"}</a
+            >
           </li>
           <li>
-            <a href="#" class="hover:text-accent-light transition-colors"> 利用規約 </a>
+            <a href="#" class="hover:text-accent-light transition-colors"
+              >{isEnglish ? "Terms of use" : "利用規約"}</a
+            >
           </li>
         </ul>
       </div>
@@ -68,7 +81,8 @@ const { business } = siteContent;
     <!-- Divider -->
     <div class="border-t border-warm-700 pt-8">
       <p class="text-center text-sm text-warm-300">
-        © {new Date().getFullYear()} ともちゃん家. All rights reserved.
+        © {new Date().getFullYear()}
+        {siteContent.business.name}. All rights reserved.
       </p>
     </div>
   </div>

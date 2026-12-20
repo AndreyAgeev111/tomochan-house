@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { Locale } from "../../../i18n/utils";
 import Lightbox from "yet-another-react-lightbox";
 import "yet-another-react-lightbox/styles.css";
 
@@ -10,10 +11,11 @@ interface GalleryImage {
 }
 
 interface GalleryLightboxProps {
-  images: GalleryImage[];
+  images: readonly GalleryImage[];
+  locale?: Locale;
 }
 
-export default function GalleryLightbox({ images }: GalleryLightboxProps) {
+export default function GalleryLightbox({ images, locale = "ja" }: GalleryLightboxProps) {
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
 
@@ -77,7 +79,9 @@ export default function GalleryLightbox({ images }: GalleryLightboxProps) {
             ))}
           </div>
         </div>
-        <p className="text-center text-xs text-warm-700 mt-2">← スワイプして閲覧 →</p>
+        <p className="text-center text-xs text-warm-700 mt-2">
+          {locale === "en" ? "← Swipe to explore →" : "← スワイプして閲覧 →"}
+        </p>
       </div>
 
       {/* Lightbox */}

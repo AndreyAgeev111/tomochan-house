@@ -1,14 +1,19 @@
 ---
 import ScrollReveal from "../../common/astro/ScrollReveal.astro";
 import SectionTitle from "../../common/astro/SectionTitle.astro";
-import { siteContent } from "../../../content/siteContent";
+import { getSiteContent } from "../../../content/localizedContent";
+import { getLocale } from "../../../i18n/utils";
+
+const locale = getLocale(Astro.url.pathname);
+const en = locale === "en";
+const siteContent = getSiteContent(locale);
 
 const { instagram } = siteContent;
 ---
 
 <section id="instagram" class="py-12 md:py-20 bg-white">
   <div class="max-w-6xl mx-auto px-4">
-    <SectionTitle title="インスタグラム" />
+    <SectionTitle title={instagram.title} />
 
     <ScrollReveal>
       <div class="max-w-3xl mx-auto bg-warm-50 rounded-2xl shadow-softer p-6 md:p-12">
@@ -36,7 +41,7 @@ const { instagram } = siteContent;
               class="inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-pink-500 to-rose-500 text-white rounded-lg font-bold hover:shadow-lg transition-shadow hover:scale-105 transform duration-300"
             >
               <span class="text-xl">📱</span>
-              <span>Instagramをフォロー</span>
+              <span>{en ? "Follow on Instagram" : "Instagramをフォロー"}</span>
             </a>
           </div>
         </div>
