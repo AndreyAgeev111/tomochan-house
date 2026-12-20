@@ -1,0 +1,46 @@
+---
+import { getLocale } from "../i18n/utils";
+import MainLayout from "../layouts/MainLayout.astro";
+import GolfPageHero from "../components/golf/astro/GolfPageHero.astro";
+import SeasonNavigation from "../components/golf/astro/SeasonNavigation.astro";
+import SeasonChampion from "../components/golf/astro/SeasonChampion.astro";
+import GolfChampionship from "../components/golf/react/GolfChampionship";
+import { siteContent } from "../content/siteContent";
+import { golfChampionship2027 } from "../content/golfChampionship";
+import { validateChampionship } from "../utils/golfChampionshipUtils";
+const locale = getLocale(Astro.url.pathname);
+const t = (ja: string, en: string) => (locale === "en" ? en : ja);
+
+validateChampionship(golfChampionship2027);
+---
+
+<MainLayout
+  title={t(
+    "2027年 ゴルフチャンピオンシップ | ともちゃん家",
+    "2027 Golf Championship | Tomochan House"
+  )}
+  description={t(
+    "ともちゃん家ゴルフチャンピオンシップ2027シーズンはまもなく開幕。参加者・大会結果は、決まり次第お知らせします。",
+    "The 2027 Tomochan House Golf Championship starts soon. Participants and results will be announced once confirmed."
+  )}
+>
+  <GolfPageHero championship={golfChampionship2027} />
+  <SeasonNavigation championship={golfChampionship2027} />
+  <SeasonChampion championship={golfChampionship2027} />
+  {
+    golfChampionship2027.results.length > 0 ? (
+      <GolfChampionship
+        locale={locale}
+        client:load
+        championship={golfChampionship2027}
+        instagramUrl={siteContent.business.instagramUrl}
+      />
+    ) : (
+      <GolfChampionship
+        locale={locale}
+        championship={golfChampionship2027}
+        instagramUrl={siteContent.business.instagramUrl}
+      />
+    )
+  }
+</MainLayout>

@@ -10,6 +10,7 @@ Reviewed: 2026-09-20. Start with [setup](SETUP_GUIDE.md); use Node.js 22 and pnp
 | `pnpm build`        | Static production build in `dist/`            |
 | `pnpm preview`      | Serve the existing production build locally   |
 | `pnpm check`        | Astro and TypeScript diagnostics              |
+| `pnpm check:build`  | Validate built routes and their CSS assets    |
 | `pnpm lint`         | ESLint over JS, JSX, TS, TSX and Astro source |
 | `pnpm lint:fix`     | Apply ESLint automatic fixes; review the diff |
 | `pnpm format`       | Format matching files under `src/`            |
@@ -23,7 +24,8 @@ There is no `clean` script. Root documentation is outside the `format:check` glo
 
 ```text
 src/
-  pages/                 Japanese routes plus matching English wrappers under en/
+  pages/                 Japanese and English route entry points
+  views/                 Shared page templates used by both languages
   layouts/               MainLayout.astro: metadata, shared navigation, analytics
   components/
     common/astro/        ScrollReveal, WinkingCat, SectionTitle, StructuredData, PawPrints
@@ -53,7 +55,9 @@ JavaScript: MapWithMarker renders static markup without a hydration directive.
 本文を更新する際は英訳も確認してください。ポスター画像は日本語の原本を共用します。
 
 Japanese routes remain at `/`, `/golf-results/`, `/golf-results/2027/` and `/golf-rules/`; their English counterparts
-use the `/en/` prefix. English page wrappers reuse the shared pages. `src/i18n/utils.ts` provides `Locale`,
+use the `/en/` prefix. Both languages import shared templates from `src/views/`. Do not import one route from another
+file in `src/pages/`: Astro treats pages as CSS collection boundaries, which can omit styles from production HTML.
+`src/i18n/utils.ts` provides `Locale`,
 `getLocale(pathname)`, `stripLocale(path)` and `localePath(path, locale)`. The URL determines the language.
 `LanguageSwitcher.astro` keeps the page and, with JavaScript, its query string and hash; internal links use
 `localePath` to retain the language. Shared section IDs must match in both languages.
@@ -133,7 +137,12 @@ pnpm lint
 pnpm format:check
 pnpm test
 pnpm build
+pnpm check:build
 ```
+
+`pnpm check:build` validates the generated HTML and stylesheet assets for all eight routes, including matching
+stylesheet coverage between Japanese and English pages. CI runs it after the production build and before publishing.
+Use `pnpm preview` to verify the built pages in a browser; development mode alone does not verify production CSS.
 
 `tests/golfChampionship.test.mjs` covers scoring/standings/chart logic; `tests/scrollReveal.test.mjs` covers reveal
 lifecycle behavior. `tests/championCelebration.test.mjs` and `tests/winterWeather.test.mjs` check celebration and snow

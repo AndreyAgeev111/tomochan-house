@@ -48,6 +48,7 @@ pnpm lint
 pnpm format:check
 pnpm test
 pnpm build
+pnpm check:build
 pnpm preview
 ```
 

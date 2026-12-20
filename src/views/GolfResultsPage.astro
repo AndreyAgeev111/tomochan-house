@@ -1,0 +1,35 @@
+---
+import { getLocale } from "../i18n/utils";
+import MainLayout from "../layouts/MainLayout.astro";
+import GolfPageHero from "../components/golf/astro/GolfPageHero.astro";
+import GolfChampionship from "../components/golf/react/GolfChampionship";
+import GolfRewards from "../components/golf/astro/GolfRewards.astro";
+import SeasonNavigation from "../components/golf/astro/SeasonNavigation.astro";
+import SeasonChampion from "../components/golf/astro/SeasonChampion.astro";
+import { siteContent } from "../content/siteContent";
+import { golfChampionship } from "../content/golfChampionship";
+import { validateChampionship } from "../utils/golfChampionshipUtils";
+const locale = getLocale(Astro.url.pathname);
+const t = (ja: string, en: string) => (locale === "en" ? en : ja);
+
+validateChampionship(golfChampionship);
+---
+
+<MainLayout
+  title={t("ゴルフコンペ結果 | ともちゃん家", "Golf Results | Tomochan House")}
+  description={t(
+    "ともちゃん家ゴルフチャンピオンシップの総合ランキング、各戦の結果、順位・ポイント推移を紹介します。",
+    "Tomochan House Golf Championship: final standings, round results, and rank and points history."
+  )}
+>
+  <GolfPageHero championship={golfChampionship} />
+  <SeasonNavigation championship={golfChampionship} />
+  <SeasonChampion championship={golfChampionship} />
+  {golfChampionship.status !== "completed" && <GolfRewards championship={golfChampionship} />}
+  <GolfChampionship
+    {locale}
+    client:load
+    championship={golfChampionship}
+    instagramUrl={siteContent.business.instagramUrl}
+  />
+</MainLayout>
